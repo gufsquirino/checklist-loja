@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist — Oficina de Criação de Lojas</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0e0d;
+  --surface:#111412;
+  --surface2:#181c19;
+  --border:#222824;
+  --accent:#00d4a0;
+  --accent2:#00b88a;
+  --accent-dim:rgba(0,212,160,.12);
+  --accent-border:rgba(0,212,160,.28);
+  --gold:#f0b429;
+  --green:#00d4a0;
+  --red:#f43f5e;
+  --text:#e6ede9;
+  --muted:#6b7d72;
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse 55% 45% at 80% 10%,rgba(0,212,160,.06) 0%,transparent 65%),
+  radial-gradient(ellipse 40% 35% at 5% 85%,rgba(0,212,160,.04) 0%,transparent 60%);
+  pointer-events:none;z-index:0}
+
+/* ── LAYOUT ── */
+.wrap{max-width:820px;margin:0 auto;padding:52px 24px 120px;position:relative;z-index:1}
+
+/* ── HERO ── */
+.hero{text-align:center;margin-bottom:44px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent-dim);border:1px solid var(--accent-border);color:var(--accent);font-size:11px;font-weight:600;padding:5px 14px;border-radius:99px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:22px;font-family:'Plus Jakarta Sans',sans-serif}
+h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(1.8rem,4.5vw,2.8rem);font-weight:700;line-height:1.15;margin-bottom:12px;letter-spacing:-.02em;color:var(--text)}
+h1 span{color:var(--accent)}
+.hero-sub{color:var(--muted);font-size:15px;max-width:460px;margin:0 auto;line-height:1.65}
+.hero-sub strong{color:var(--accent);font-weight:500}
+
+/* ── PROGRESS ── */
+.progress-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;margin-bottom:28px;display:flex;align-items:center;gap:18px}
+.progress-label{white-space:nowrap;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--muted);min-width:80px;text-transform:uppercase}
+.progress-track{flex:1;height:6px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent2) 0%,var(--accent) 100%);border-radius:99px;transition:width .5s cubic-bezier(.34,1.56,.64,1);width:0%}
+.progress-pct{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:18px;color:var(--accent);min-width:44px;text-align:right}
+
+/* ── DATA SECTION ── */
+.data-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:16px}
+.data-section h3{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.data-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.data-field label{display:block;font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;font-family:'Plus Jakarta Sans',sans-serif}
+.data-field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.data-field input:focus{border-color:var(--accent)}
+.data-field input::placeholder{color:var(--muted)}
+
+/* ── SECTION BLOCK ── */
+.section-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden;transition:border-color .3s}
+.section-block.completed{border-color:rgba(0,212,160,.3)}
+.section-header{display:flex;align-items:center;gap:12px;padding:18px 22px;cursor:pointer;user-select:none;transition:background .2s}
+.section-header:hover{background:rgba(255,255,255,.02)}
+.section-emoji{font-size:20px;flex-shrink:0}
+.section-info{flex:1}
+.section-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px;letter-spacing:-.01em}
+.step-num{background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;letter-spacing:.06em;font-family:'Plus Jakarta Sans',sans-serif}
+.section-progress{font-size:12px;color:var(--muted);margin-top:3px}
+.section-controls{display:flex;align-items:center;gap:8px}
+.section-badge{background:rgba(0,212,160,.1);border:1px solid rgba(0,212,160,.25);color:var(--green);font-size:10px;font-weight:700;padding:3px 9px;border-radius:99px;letter-spacing:.06em;display:none;font-family:'Plus Jakarta Sans',sans-serif}
+.section-block.completed .section-badge{display:inline-flex}
+.chevron{color:var(--muted);transition:transform .3s;font-size:16px;line-height:1}
+.section-block.open .chevron{transform:rotate(180deg)}
+.section-body{display:none;padding:0 22px 22px;border-top:1px solid var(--border)}
+.section-block.open .section-body{display:block}
+
+/* ── GUIDE BUTTON ── */
+.guide-btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent-dim);border:1px solid var(--accent-border);color:var(--accent);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;padding:8px 16px;border-radius:8px;cursor:pointer;transition:all .2s;margin-top:18px;margin-bottom:0}
+.guide-btn:hover{background:rgba(0,212,160,.2);border-color:var(--accent)}
+
+/* ── CHECKLIST ── */
+.checklist{margin-top:14px}
+.check-item{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.check-item:last-child{border-bottom:none}
+.check-box{width:20px;height:20px;flex-shrink:0;border-radius:5px;border:2px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:2px}
+.check-box:hover{border-color:var(--accent)}
+.check-box.checked{background:var(--accent);border-color:var(--accent)}
+.check-box.checked::after{content:'✓';color:#0c0e0d;font-size:12px;font-weight:800}
+.check-label{flex:1;font-size:14px;line-height:1.5;color:var(--text);padding-top:1px;transition:color .2s;font-family:'Inter',sans-serif}
+.check-item.done .check-label{color:var(--muted);text-decoration:line-through}
+.check-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;padding-left:6px}
+.link-btn{display:inline-flex;align-items:center;gap:4px;background:rgba(0,212,160,.08);border:1px solid rgba(0,212,160,.2);color:var(--accent);font-size:11px;font-weight:600;padding:4px 9px;border-radius:6px;text-decoration:none;white-space:nowrap;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif}
+.link-btn:hover{background:rgba(0,212,160,.18);border-color:var(--accent)}
+.tip-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.2);color:var(--gold);font-size:11px;font-weight:700;border-radius:50%;cursor:pointer;transition:all .2s;flex-shrink:0;font-style:normal}
+.tip-btn:hover{background:rgba(240,180,41,.18);border-color:var(--gold)}
+
+/* ── BOTTOM ── */
+.reset-btn{background:none;border:1px solid rgba(244,63,94,.25);color:rgba(244,63,94,.5);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer;transition:all .2s}
+.reset-btn:hover{border-color:var(--red);color:var(--red)}
+.bottom-actions{display:flex;justify-content:center;margin-top:36px}
+
+/* ── TOAST ── */
+.save-toast{position:fixed;bottom:32px;right:32px;background:var(--accent2);color:#0c0e0d;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;padding:10px 18px;border-radius:99px;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:200}
+.save-toast.show{opacity:1;transform:translateY(0)}
+
+/* ── CONFETTI ── */
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9990}
+
+/* ── CELEBRATION ── */
+.cel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:9995;display:none;align-items:center;justify-content:center}
+.cel-overlay.show{display:flex}
+.cel-card{background:var(--surface);border:1px solid var(--accent-border);border-radius:18px;padding:40px 44px;text-align:center;max-width:400px;width:calc(100% - 48px);box-shadow:0 0 60px rgba(0,212,160,.15);animation:floatIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes floatIn{from{transform:scale(.85) translateY(24px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.cel-emoji{font-size:52px;margin-bottom:12px;line-height:1}
+.cel-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:800;color:var(--accent);margin-bottom:8px;letter-spacing:-.02em}
+.cel-sub{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:22px}
+.cel-btn{background:var(--accent);color:#0c0e0d;border:none;padding:11px 28px;border-radius:99px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .15s}
+.cel-btn:hover{background:var(--accent2);transform:scale(1.03)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:9980;display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal-overlay.show{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;max-width:660px;width:100%;position:relative;animation:floatIn .32s cubic-bezier(.34,1.56,.64,1);margin:auto}
+.modal-head{padding:22px 26px;display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid var(--border)}
+.modal-head-badge{background:var(--accent-dim);border:1px solid var(--accent-border);color:var(--accent);font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;display:inline-block;font-family:'Plus Jakarta Sans',sans-serif}
+.modal-head-info{flex:1}
+.modal-head-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.modal-head-sub{color:var(--muted);font-size:12px;margin-top:3px}
+.modal-close{background:none;border:1px solid var(--border);color:var(--muted);width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;margin-top:2px}
+.modal-close:hover{border-color:var(--red);color:var(--red)}
+.modal-body{padding:22px 26px;font-size:13.5px;color:var(--muted);line-height:1.85;max-height:62vh;overflow-y:auto}
+.modal-body h4{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);margin:20px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.modal-body h4:first-child{margin-top:0}
+.modal-body strong{color:var(--text)}
+.modal-body p{margin-bottom:8px}
+.modal-body .warn{background:rgba(240,180,41,.07);border:1px solid rgba(240,180,41,.18);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:10px 14px;color:rgba(240,180,41,.85);font-size:13px;margin:10px 0}
+.modal-body .ok{background:rgba(0,212,160,.07);border:1px solid rgba(0,212,160,.18);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 14px;color:rgba(0,212,160,.9);font-size:13px;margin:10px 0}
+.modal-body .err{background:rgba(244,63,94,.07);border:1px solid rgba(244,63,94,.18);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:10px 14px;color:rgba(244,63,94,.85);font-size:13px;margin:10px 0}
+.modal-body ul{padding-left:16px;margin:6px 0}
+.modal-body ul li{margin-bottom:5px}
+.modal-body .summary-list{list-style:none;padding:0;margin:6px 0}
+.modal-body .summary-list li{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;gap:8px;align-items:flex-start}
+.modal-body .summary-list li::before{content:'→';color:var(--accent);flex-shrink:0}
+
+/* ── TRAVOU PANEL ── */
+.travou-fab{position:fixed;bottom:84px;right:24px;background:var(--accent);color:#0c0e0d;border:none;border-radius:99px;padding:11px 18px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:12px;cursor:pointer;z-index:500;box-shadow:0 4px 20px rgba(0,212,160,.3);transition:all .22s;display:flex;align-items:center;gap:6px}
+.travou-fab:hover{transform:scale(1.05);box-shadow:0 6px 28px rgba(0,212,160,.45)}
+.travou-panel{position:fixed;bottom:0;right:0;width:100%;max-width:400px;background:var(--surface);border-top:1px solid var(--border);border-left:1px solid var(--border);border-radius:16px 0 0 0;padding:22px;z-index:9970;transform:translateY(100%);transition:transform .32s cubic-bezier(.34,1.56,.64,1);box-shadow:-4px -4px 40px rgba(0,0,0,.5);max-height:78vh;display:flex;flex-direction:column}
+.travou-panel.open{transform:translateY(0)}
+.travou-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.travou-panel-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700}
+.travou-close-btn{background:none;border:1px solid var(--border);color:var(--muted);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.travou-close-btn:hover{border-color:var(--red);color:var(--red)}
+.travou-input-wrap{display:flex;gap:7px;margin-bottom:10px}
+.travou-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 13px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.travou-input:focus{border-color:var(--accent)}
+.travou-input::placeholder{color:var(--muted)}
+.travou-search-btn{background:var(--accent);border:none;color:#0c0e0d;padding:9px 14px;border-radius:9px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:12px;transition:background .2s;white-space:nowrap}
+.travou-search-btn:hover{background:var(--accent2)}
+.travou-results{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+.travou-hint{color:var(--muted);font-size:13px;text-align:center;padding:18px 0;line-height:1.7}
+.travou-result-card{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px}
+.travou-result-step{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:5px;font-family:'Plus Jakarta Sans',sans-serif}
+.travou-result-text{font-size:13px;color:var(--muted);line-height:1.7}
+.travou-result-text strong{color:var(--text)}
+.travou-no-results{color:var(--muted);font-size:13px;text-align:center;padding:18px 0}
+.travou-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.travou-tag{background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:11px;padding:4px 10px;border-radius:99px;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;font-weight:500}
+.travou-tag:hover{border-color:var(--accent);color:var(--accent)}
+
+.scroll-top{position:fixed;bottom:32px;left:28px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .2s;z-index:100}
+.scroll-top:hover{border-color:var(--accent);color:var(--accent)}
+
+@media(max-width:600px){.wrap{padding:28px 16px 80px}.section-header{padding:14px 16px}.section-body{padding:0 16px 18px}.cel-card{padding:28px 22px}.travou-panel{max-width:100%;border-radius:16px 16px 0 0;border-left:none}.modal-box{border-radius:12px}.modal-body{max-height:55vh}}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="cel-overlay" id="cel-overlay">
+  <div class="cel-card">
+    <div class="cel-emoji" id="cel-emoji">🎉</div>
+    <div class="cel-title" id="cel-title">Etapa concluída!</div>
+    <div class="cel-sub" id="cel-sub">Você finalizou mais uma etapa.</div>
+    <button class="cel-btn" onclick="closeCelebration()">Continuar →</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-head-info">
+        <div class="modal-head-badge" id="modal-badge">Guia</div>
+        <div class="modal-head-title" id="modal-title">Título</div>
+        <div class="modal-head-sub" id="modal-sub"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="travou-panel" id="travou-panel">
+  <div class="travou-panel-head">
+    <span class="travou-panel-title">🆘 Travou? Busca aqui</span>
+    <button class="travou-close-btn" onclick="closeTravou()">✕</button>
+  </div>
+  <div class="travou-tags" id="travou-tags"></div>
+  <div class="travou-input-wrap">
+    <input class="travou-input" id="travou-input" placeholder="Ex: domínio, yampi, senha, logo..." onkeydown="if(event.key==='Enter')doSearch()">
+    <button class="travou-search-btn" onclick="doSearch()">Buscar</button>
+  </div>
+  <div class="travou-results" id="travou-results">
+    <div class="travou-hint">Digite uma dúvida acima.<br>Busco no banco de dados da Oficina e trago a resposta.</div>
+  </div>
+</div>
+
+<div class="save-toast" id="save-toast">✓ Progresso salvo</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-badge">🚀 Oficina de Criação de Lojas</div>
+    <h1>Checklist da sua <span>Loja</span></h1>
+    <p class="hero-sub">Marque cada etapa, use o <strong>📄 Guia Completo</strong> para se orientar e o botão <strong>🆘 Travou?</strong> se tiver dúvida. Progresso salvo automaticamente.</p>
+  </div>
+  <div class="progress-wrap">
+    <span class="progress-label">Progresso</span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <span class="progress-pct" id="progress-pct">0%</span>
+  </div>
+  <div id="sections-container"></div>
+  <div class="bottom-actions"><button class="reset-btn" onclick="confirmReset()">🗑️ Resetar progresso</button></div>
+</div>
+
+<button class="travou-fab" onclick="toggleTravou()">🆘 Travou?</button>
+<button class="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ═══════════════════════════════════════════
+// KNOWLEDGE BASE
+// ═══════════════════════════════════════════
+const KB=[
+  {step:'Passo 1 — Guia de Nicho',tags:['nicho','guia','instagram','perfil','interesses','pets','filhos'],qa:[
+    {q:'como preencher o guia de nicho',a:'Acesse guianichos.quebreociclo.com e preencha nome, e-mail, idade, nível atual (iniciante se estiver começando) e objetivo principal. A ferramenta usa essas respostas para indicar o nicho mais coerente com seu perfil.'},
+    {q:'o que preencher sobre filhos e pets',a:'A pergunta real não é "você tem?" mas sim "você venderia para esse público?". Você pode não ter pets e mesmo assim gostar desse universo — nesse caso, marque que venderia. Critério: eu acompanho, eu entendo, eu consigo imaginar uma loja sobre isso?'},
+    {q:'como escolher meu nicho',a:'Abra o Instagram antes de responder. Olhe seu feed, reels e explorar — o que aparece? O que você assiste? Isso revela seus interesses reais. Marque os nichos com os quais você realmente se identifica, não os que "parecem lucrativos".'},
+    {q:'posso mudar de nicho depois',a:'Sim. A loja pode começar ampla em um nicho e ir se refinando conforme os testes. Você escolhe primeiro um território, não um produto para sempre.'},
+    {q:'o pdf do guia',a:'O PDF gerado ao final contém nicho, nome, cores e ideias de produto. Funciona como manual de decisão — sempre que tiver dúvida, volte nele.'},
+  ]},
+  {step:'Passo 2 — Definir Nicho',tags:['nicho','decisão','afinidade','validação nicho'],qa:[
+    {q:'como validar se o nicho é certo',a:'3 perguntas: (1) Eu consumo isso? (2) Estou exposto a esse universo — sigo perfis, acompanho produtos? (3) Consigo pensar como cliente — imaginar produtos e ofertas? Se sim nas 3, é um bom nicho.'},
+    {q:'tenho dúvida entre dois nichos',a:'Escolha o que você MAIS consome, MAIS entende e MAIS se imagina vendendo. Um nicho decidido imperfeito é melhor que 3 ideias perfeitas não executadas.'},
+  ]},
+  {step:'Passo 3 — Nome da Loja',tags:['nome','marca','validação','variação nome','ia nome'],qa:[
+    {q:'como escolher o nome da loja',a:'Filtre com 4 critérios: (1) pronunciabilidade — trava na fala? Ruim. (2) não limitar — "Skin" limita só para skincare. (3) aparência de marca real. (4) simplicidade. Valide no Google e no Instagram antes de decidir.'},
+    {q:'como validar o nome',a:'1. Google — veja marcas existentes. 2. Instagram — já existe esse handle? 3. Teste o domínio na GoDaddy. Se o nome estiver muito ocupado ou houver marca forte igual, descarte.'},
+    {q:'nome ocupado no domínio',a:'Adicione palavras: loja + nome, nome + store, nome + shop. Exemplo: Essência Glow ocupado → lojaessenciaglow.com funciona. O cliente quase nunca digita o domínio — ele clica no link.'},
+    {q:'como criar variações do nome com ia',a:'Abra o Agente do Workshop e peça: "Me dê variações de nome para uma loja de [nicho], baseado em [nome base], simples, moderno e com cara de marca".'},
+  ]},
+  {step:'Passo 4 — Cores',tags:['cores','paleta','contraste','identidade visual'],qa:[
+    {q:'como escolher as cores',a:'Use a paleta sugerida pelo guia. Critério principal: contraste. Amarelo claro + branco = sem contraste = loja ilegível. Use 2-3 cores no máximo.'},
+    {q:'cores por nicho',a:'Referências: Beleza → rosa/nude. Natural → verde. Premium → preto/dourado. Fitness → laranja/azul. Não invente do zero — use o guia como base.'},
+    {q:'erros de cores',a:'3 erros: (1) cores sem contraste — loja ilegível. (2) muitas cores — bagunça visual. (3) mudar cor toda hora — falta de identidade.'},
+  ]},
+  {step:'Passo 6 — Solicitação da Loja',tags:['solicitar','loja','automático','não mexa','esperar','email compra','criar loja'],qa:[
+    {q:'como solicitar a loja corretamente',a:'Use o MESMO e-mail e CPF usados na compra. Dados diferentes = sistema não reconhece = loja não liberada. Preencha nome, confirme nicho, ajuste cores e escolha logo provisória.'},
+    {q:'o que fazer depois de clicar em criar loja',a:'⚠️ CRÍTICO: NÃO entre na Shopify, NÃO tente acessar a loja, NÃO interfira. O processo leva ~10 minutos. Quem tenta acelerar quebra tudo e precisa recomeçar.'},
+    {q:'quanto tempo leva para criar a loja',a:'~10 minutos. Use esse tempo para comprar o domínio, criar o Gmail ou continuar a aula.'},
+    {q:'deu erro ao solicitar a loja',a:'1. Teste com outro e-mail — pode ser alternativo da compra. 2. Confirme o CPF. 3. Se persistir, chame o suporte.'},
+    {q:'logo provisória na solicitação',a:'Escolha uma das opções prontas. Não é definitiva — você melhora no Passo 3 (Criação da Logo).'},
+  ]},
+  {step:'Passo 7 — Domínio (GoDaddy)',tags:['domínio','godaddy','.com','.com.br','url','comprar domínio'],qa:[
+    {q:'como comprar domínio na godaddy',a:'1. godaddy.com. 2. Busque o nome. 3. Se ocupado, crie variações. 4. Escolha .com. 5. Selecione 1 ano. 6. Finalize. Preço: ~R$60/ano.'},
+    {q:'diferença entre com e com br',a:'.com: padrão global, mais rápido, dados protegidos. .com.br: mais lento, seus dados ficam públicos no Registro.br. Use .com.br só se não houver opção em .com.'},
+    {q:'domínio ocupado ou muito caro',a:'Se o domínio exato estiver com preço absurdo (ex: R$30 mil), ignore. Adicione: loja, store, shop. O cliente quase nunca digita o domínio.'},
+    {q:'quantos anos comprar o domínio',a:'Compre por 1 ano apenas. A GoDaddy mostra preços baixos para múltiplos anos — não é necessário no início.'},
+    {q:'comprei domínio errado',a:'Você tem 7 dias para reembolso na GoDaddy. Só compre quando nome validado no Google e Instagram.'},
+  ]},
+  {step:'Passo 8 — Gmail da Loja',tags:['gmail','email','conta','separar pessoal negócio'],qa:[
+    {q:'como criar o gmail da loja',a:'gmail.com → Criar conta. Use nome da loja: essenciaglowlife@gmail.com. Não use nomes pessoais. Salve a senha imediatamente.'},
+    {q:'por que email separado',a:'Para não misturar vida pessoal com negócio. Esse e-mail vai em Shopify, Yampi, Mercado Pago — centralizar facilita controle.'},
+  ]},
+  {step:'Passo 9 — Logo',tags:['logo','ia','gemini','agente','canva','png','prompt','abacus'],qa:[
+    {q:'como criar logo com ia',a:'1. Defina o estilo (minimalista, premium, feminino). 2. Use o Agente do Workshop para o prompt. 3. Gemini ou Abacus. 4. Gere 4+ versões. 5. Refine. 6. Canva: 500×500px PNG fundo transparente.'},
+    {q:'prompt para logo',a:'"Crie uma logo para [NOME], no nicho de [NICHO]. Estilo: [minimalista/premium/feminino]. Cores: [cores]. Limpa, profissional, tipografia moderna. Sem elementos poluídos. Fundo branco, alta resolução."'},
+    {q:'como ajustar a logo no canva',a:'Importe, redimensione para 500×500px, remova fundo. Exporte como PNG transparente.'},
+    {q:'abacus ou gemini',a:'Gemini: gratuito, bom para várias versões. Abacus: mais controle visual, US$ 10/mês. Ambos funcionam com prompt bem estruturado.'},
+  ]},
+  {step:'Passo 10 — Shopify',tags:['shopify','admin','plano','senha shopify','login shopify','email loja'],qa:[
+    {q:'como entrar na shopify',a:'Espere o e-mail "LOJA CRIADA COM SUCESSO". Depois acesse admin.shopify.com e faça login com os dados recebidos.'},
+    {q:'assinar plano shopify',a:'No admin, localize plano/assinatura e contrate mensal. Sem assinar, a loja não opera.'},
+    {q:'remover senha da loja shopify',a:'Loja Online → Preferências → desative proteção por senha. Enquanto ativa, nenhum visitante acessa o site.'},
+    {q:'cadastrar endereço shopify',a:'Configurações gerais: país, estado, cidade, endereço, CEP. Preencha e revise antes de salvar.'},
+  ]},
+  {step:'Passo 11 — Personalização',tags:['personalização','header','cabeçalho','fonte','coleção','popup','contas clientes','desfazer'],qa:[
+    {q:'como personalizar a loja',a:'Loja Online → Temas → Personalizar. (1) Cabeçalho: logo + cores. (2) Fontes: 1-2, legíveis. (3) Coleções: nomes claros. (4) Remova popup. (5) Desative contas de clientes.'},
+    {q:'como remover popup',a:'No editor de temas, procure popup/newsletter e remova. Se não sabe usar, não use.'},
+    {q:'como desativar contas de clientes',a:'Configurações → Checkout → desative contas de clientes. Menos barreira = mais venda.'},
+    {q:'estraguei a loja como desfazer',a:'Use o botão Desfazer no editor de temas (ícone de seta). Reverte quantas vezes precisar.'},
+    {q:'como organizar coleções',a:'Nomes claros por categoria. Beleza: Cuidados com a Pele, Cabelos, Acessórios. O cliente precisa entender onde clicar de imediato.'},
+  ]},
+  {step:'Passo 12 — Checkout Yampi',tags:['yampi','checkout','mercado pago','integração','pagamento','pix','cartão','shopify yampi'],qa:[
+    {q:'como criar conta na yampi',a:'go.yampi.com.br → crie conta com e-mail da loja. Preencha CPF, dados bancários com calma — erro aqui = problema no recebimento.'},
+    {q:'como integrar yampi com shopify',a:'Siga o tutorial: help.yampi.com.br/artigos/6067119. Não pule etapas. Depois simule uma compra para testar.'},
+    {q:'erro na integração yampi',a:'Desconecte e reconecte. Se tiver mais de uma conta no Mercado Pago, confirme qual está vinculada. Guia de soluções: help.yampi.com.br/artigos/6067039'},
+    {q:'mercado pago yampi como conectar',a:'MP processa cartão, pix, boleto e repassa para você. Crie conta no MP se não tiver, entre na Yampi e conecte.'},
+    {q:'shopify é vitrine yampi é caixa',a:'Exato: Shopify = vitrine. Yampi = caixa onde o cliente paga. Precisam estar conectados.'},
+  ]},
+  {step:'Passo 13 — Checkout Visual',tags:['checkout','cores checkout','logo checkout','botão oval','rodapé checkout'],qa:[
+    {q:'como personalizar checkout yampi',a:'Na Yampi: (1) mesmas cores da loja. (2) suba logo. (3) revise textos. (4) e-mail/WhatsApp no rodapé. (5) botões em formato oval.'},
+    {q:'por que personalizar checkout',a:'O checkout é o momento decisivo. Qualquer incoerência visual — loja rosa, checkout azul — quebra a confiança e aumenta abandono.'},
+    {q:'botão oval checkout',a:'Botões arredondados são mais modernos e têm melhor taxa de clique. Garanta contraste e visibilidade.'},
+  ]},
+  {step:'Passo 14 — E-mail Profissional',tags:['zoho','email profissional','dns','domínio email','credibilidade zoho'],qa:[
+    {q:'como criar email profissional zoho',a:'1. zoho.com/mail → Criar conta com domínio. 2. Informe seu domínio da GoDaddy. 3. Crie: contato@, suporte@ ou atendimento@. 4. Configure DNS no GoDaddy conforme Zoho instrui. 5. Aguarde e teste.'},
+    {q:'o que é dns zoho',a:'O Zoho pede que você adicione registros no GoDaddy (DNS → Gerenciar) para provar que é dono do domínio. Copie os códigos exatamente. Pode levar alguns minutos para propagar.'},
+    {q:'gmail vs email profissional',a:'Gmail: essenciaglow@gmail.com → parece amador. Profissional: contato@essenciaglow.com → parece empresa. Um dos upgrades de percepção mais baratos.'},
+    {q:'zoho é pago',a:'Tem plano gratuito que atende bem para começar (1 domínio, e-mails básicos).'},
+  ]},
+];
+
+// ═══════════════════════════════════════════
+// CHECKLIST
+// ═══════════════════════════════════════════
+const CHECKLIST=[
+  {id:'s1',emoji:'🧠',title:'Planejamento',step:1,guideKey:'s1',
+   celebration:{emoji:'🎯',title:'Nicho definido!',sub:'Você já sabe para onde vai. Primeiro grande passo!'},
+   afterSection:null,
+   items:[
+    {id:'p1',label:'Preencher o guia de nicho',tip:'Acesse guianichos.quebreociclo.com e preencha com calma. Use o resultado como base para todas as próximas decisões.',link:{url:'https://guianichos.quebreociclo.com/',text:'Guia'}},
+    {id:'p2',label:'Definir nicho da loja',tip:'Escolha o nicho que você MAIS consome, MAIS entende e MAIS se imagina vendendo. Não escolha só por ser "lucrativo".'},
+    {id:'p3',label:'Escolher nome da loja',tip:'Fácil de pronunciar, não limita o nicho, parece marca real, simples. Valide no Google e Instagram antes de decidir.'},
+    {id:'p4',label:'Definir cores principais',tip:'Use a paleta do guia. Critério principal: contraste. Use 2-3 cores no máximo.'},
+    {id:'p5',label:'Salvar PDF gerado pelo guia de nichos',tip:'O PDF é o manual da sua marca: nicho, nome, cores, ideias de produto. Salve em local organizado.'},
+   ]},
+  {id:'s2',emoji:'🌐',title:'Estrutura Inicial',step:2,guideKey:'s7',
+   celebration:{emoji:'🌐',title:'Estrutura criada!',sub:'Domínio e e-mail prontos. Sua loja tem identidade.'},
+   afterSection:'data',
+   items:[
+    {id:'e1',label:'Comprar domínio na GoDaddy',tip:'Prefira .com. Se ocupado: loja+nome, nome+store. ~R$60/ano, compre 1 ano apenas.',link:{url:'https://godaddy.com/',text:'GoDaddy'}},
+    {id:'e2',label:'Criar um Gmail exclusivo para a loja',tip:'Use nome da loja: lojaessenciaglow@gmail.com. Não misture com e-mail pessoal. Salve a senha.'},
+   ]},
+  {id:'s3',emoji:'🎨',title:'Criação da Logo',step:3,guideKey:'s9',
+   celebration:{emoji:'🎨',title:'Logo criada!',sub:'Identidade visual definida. Sua marca existe!'},
+   afterSection:null,
+   items:[
+    {id:'l1',label:'Solicitar prompt da logo no Agente de IA do Workshop',tip:'O Agente monta o prompt ideal para o seu nicho. Peça e cole no Gemini ou Abacus.',link:{url:'https://chatgpt.com/g/g-6844c1d0836081918eaaad604bed16a8-agente-workshop',text:'Agente IA'}},
+    {id:'l2',label:'Gerar opções no Gemini (pedir várias versões)',tip:'Gere 4-5 versões. Refine: "mais minimalista", "tipografia mais moderna". Não use a primeira sem comparar.'},
+    {id:'l3',label:'Ou usar a Abacus para gerar as imagens (US$ 10/mês)',tip:'Mais controle visual. Bom para resultados mais refinados.',link:{url:'https://chatllm.abacus.ai/KxFMnwgwpt',text:'Abacus'}},
+    {id:'l4',label:'Ajustar tamanho no Canva',tip:'Redimensione para 500×500px, remova fundo, exporte PNG transparente.'},
+    {id:'l5',label:'Baixar arquivos da logo',tip:'Salve PNG fundo transparente. Você vai precisar na Shopify e no checkout.'},
+   ]},
+  {id:'s4',emoji:'🏗️',title:'Solicitação da Loja',step:4,guideKey:'s6',
+   celebration:{emoji:'🚀',title:'Loja solicitada!',sub:'O sistema está criando automaticamente. Aguarde o e-mail!'},
+   afterSection:null,
+   items:[
+    {id:'sol1',label:'Clicar em "Solicitar minha loja"',tip:'Acesse o link de solicitação na área de membros e clique no botão.'},
+    {id:'sol2',label:'Preencher com o mesmo e-mail usado na compra',tip:'⚠️ CRÍTICO: use exatamente o e-mail da compra. Qualquer outro pode falhar no reconhecimento.'},
+    {id:'sol3',label:'Confirmar CPF se solicitado',tip:'Use o CPF do cadastro na compra. Em caso de erro, tente outro e-mail vinculado à compra.'},
+    {id:'sol4',label:'Preencher nome da loja',tip:'Use o nome validado. Revise ortografia antes de confirmar.'},
+    {id:'sol5',label:'Confirmar nicho (já pré-definido)',tip:'Nicho já vem do guia. Confirme se está correto.'},
+    {id:'sol6',label:'Revisar ou ajustar cores',tip:'Cores já vêm do guia. Pode ajustar, mas não complique — siga em frente.'},
+    {id:'sol7',label:'Escolher logo provisória',tip:'Escolha uma das opções prontas. Não é definitiva — você melhora depois.'},
+    {id:'sol8',label:'Revisar tudo e clicar em "Criar minha loja"',tip:'Última chance: nome, nicho, cores ok. Após clicar: NÃO entre na Shopify, aguarde ~10 min.'},
+    {id:'sol9',label:'NÃO entrar na Shopify — aguardar e-mail de confirmação',tip:'🚨 Não interfira no processo. Quem tenta acelerar quebra tudo e precisa recomeçar.'},
+   ]},
+  {id:'s5',emoji:'🛍️',title:'Configuração da Shopify',step:5,guideKey:'s10',
+   celebration:{emoji:'🛍️',title:'Shopify configurada!',sub:'Sua loja está no ar. Isso é enorme!'},
+   afterSection:null,
+   items:[
+    {id:'sh1',label:'Aguardar e-mail "LOJA CRIADA COM SUCESSO"',tip:'Verifique a caixa do e-mail usado na solicitação. Antes desse e-mail, não tente acessar nada.'},
+    {id:'sh2',label:'Entrar no admin Shopify',tip:'admin.shopify.com — use os dados do e-mail de confirmação.',link:{url:'https://admin.shopify.com',text:'Admin'}},
+    {id:'sh3',label:'Fazer login com e-mail e senha recebidos',tip:'Use exatamente os dados recebidos. Não misture com outras contas Shopify.'},
+    {id:'sh4',label:'Assinar o plano da Shopify (mensal)',tip:'Escolha pagamento mensal. Sem assinar, a loja não opera como negócio real.'},
+    {id:'sh5',label:'Cadastrar seu endereço',tip:'País, estado, cidade, endereço, CEP. Revise antes de salvar.'},
+    {id:'sh6',label:'Remover a senha da loja',tip:'Loja Online → Preferências → desative proteção por senha. Enquanto ativa, nenhum cliente acessa.'},
+   ]},
+  {id:'s6',emoji:'🎯',title:'Personalização da Loja',step:6,guideKey:'s11',
+   celebration:{emoji:'✨',title:'Loja personalizada!',sub:'Sua loja tem cara própria agora!'},
+   afterSection:null,
+   items:[
+    {id:'pz1',label:'Ajustar cabeçalho (cores + logo)',tip:'Suba a logo e aplique as cores do guia. Header limpo = primeira boa impressão.'},
+    {id:'pz2',label:'Explorar e definir fontes',tip:'1-2 fontes legíveis e modernas. Evite decorativas. Fonte simples = mais profissional.'},
+    {id:'pz3',label:'Ajustar nomes das coleções',tip:'Nomes claros por categoria do nicho. O cliente precisa entender onde clicar.'},
+    {id:'pz4',label:'Remover popup',tip:'No editor, procure popup/newsletter e remova. Se não sabe usar, não use.'},
+    {id:'pz5',label:'Remover "Contas de Clientes"',tip:'Configurações → Checkout → desative. Menos fricção = mais venda.'},
+   ]},
+  {id:'s7',emoji:'💳',title:'Configuração do Checkout (Yampi)',step:7,guideKey:'s12',
+   celebration:{emoji:'💳',title:'Checkout configurado!',sub:'Agora você pode receber pagamentos!'},
+   afterSection:null,
+   items:[
+    {id:'y1',label:'Criar conta na Yampi',tip:'Use o e-mail da loja. Preencha CPF e dados bancários com calma — erro aqui = problema no recebimento.',link:{url:'https://go.yampi.com.br?ref=MTM0',text:'Yampi'}},
+    {id:'y2',label:'Preencher dados de cadastro',tip:'Nome completo, CPF/CNPJ, dados bancários. Revise antes de continuar.'},
+    {id:'y3',label:'Adicionar dados do cartão para assinatura',tip:'A Yampi é paga. Isso é infraestrutura de venda, não custo opcional.'},
+    {id:'y4',label:'Vincular conta do Mercado Pago',tip:'MP processa cartão, pix, boleto e repassa para você. Sem isso, não há recebimento.'},
+    {id:'y5',label:'Integrar Shopify com Yampi',tip:'Conecte nas configurações da Yampi. Isso redireciona o cliente para o checkout ao comprar.'},
+    {id:'y6',label:'Seguir o tutorial oficial de integração',tip:'Siga passo a passo sem pular etapas.',link:{url:'https://help.yampi.com.br/pt-BR/articles/6067119-como-configurar-o-checkout-da-yampi-na-shopify',text:'Tutorial'}},
+    {id:'y7',label:'Ver guia de soluções em caso de erros',tip:'Desconecte e reconecte a integração. Se tiver múltiplas contas MP, confirme qual está vinculada.',link:{url:'https://help.yampi.com.br/pt-BR/articles/6067039-guia-de-solucoes-erros-comuns-na-integracao-com-a-shopify',text:'Soluções'}},
+   ]},
+  {id:'s8',emoji:'⚙️',title:'Personalização do Checkout',step:8,guideKey:'s13',
+   celebration:{emoji:'⚙️',title:'Checkout customizado!',sub:'Experiência de compra consistente!'},
+   afterSection:null,
+   items:[
+    {id:'co1',label:'Ajustar cores',tip:'Mesmas cores da loja. Loja verde + checkout azul = quebra confiança imediatamente.'},
+    {id:'co2',label:'Adicionar logo',tip:'Suba a logo no topo. O cliente precisa reconhecer a marca ao chegar no pagamento.'},
+    {id:'co3',label:'Padronizar textos com a loja',tip:'Adapte textos padrão ao tom da marca. Simples e direto.'},
+    {id:'co4',label:'Adicionar informações no rodapé',tip:'E-mail e/ou WhatsApp de contato. Transmite credibilidade e reduz insegurança.'},
+    {id:'co5',label:'Deixar botões em formato oval',tip:'Arredondado = mais moderno e clicável. Garanta contraste e visibilidade.'},
+   ]},
+  {id:'s9',emoji:'📧',title:'E-mail Profissional',step:9,guideKey:'s14',
+   celebration:{emoji:'🏆',title:'LOJA 100% PRONTA!',sub:'🎊 Todas as etapas concluídas! Agora é hora de produtos e primeira venda!'},
+   afterSection:null,
+   items:[
+    {id:'em1',label:'Criar e-mail profissional no Zoho',tip:'Zoho gratuito atende bem. Crie contato@seudominio.com, configure DNS no GoDaddy e teste.',link:{url:'https://www.zoho.com/mail/login.html',text:'Zoho Mail'}},
+   ]},
+];
+
+// ═══════════════════════════════════════════
+// GUIDES
+// ═══════════════════════════════════════════
+const GUIDES={
+  s1:{badge:'Passo 1 & 2',title:'Planejamento, Nicho e Cores',sub:'Guia completo desta etapa',body:`
+    <h4>Por que começar pelo guia de nicho</h4>
+    <p>A ferramenta analisa seu perfil (idade, nível, objetivos, interesses) e sugere o nicho mais coerente. Sem esse passo, você corre o risco de escolher nicho sem conexão — e quem não tem conexão com o que vende trava na comunicação e desiste.</p>
+    <h4>Como preencher corretamente</h4>
+    <ul>
+      <li>Nome e e-mail pessoal</li>
+      <li>Idade real — usada para interpretar perfil</li>
+      <li>Nível honesto (iniciante se estiver começando)</li>
+      <li>Objetivo principal: liberdade financeira, renda extra, mudança de vida</li>
+    </ul>
+    <div class="warn">⚠️ Sobre filhos e pets: a pergunta não é "você tem?" — é "você venderia para esse público?". Você pode não ter pets e ainda assim entender e gostar desse universo.</div>
+    <h4>Antes de marcar os interesses</h4>
+    <p>Abra o Instagram. Veja feed, reels e explorar. O que aparece? O que você assiste? Isso revela seus interesses reais.</p>
+    <h4>Validando o nicho</h4>
+    <ul><li>Eu consumo isso?</li><li>Estou exposto a esse universo?</li><li>Consigo pensar como cliente?</li></ul>
+    <div class="ok">✔ Melhor um nicho decidido imperfeito do que 3 ideias perfeitas não executadas.</div>
+    <h4>Escolhendo o nome</h4>
+    <p>Critérios: pronunciável, não limita o nicho, parece marca real, simples. Valide no Google e Instagram. Se ocupado, use IA para variações.</p>
+    <div class="warn">⚠️ Não escolha nome que já existe igual — pode gerar problemas.</div>
+    <h4>Escolhendo as cores</h4>
+    <p>Critério principal: contraste. Use 2-3 cores. Referências: beleza → rosa/nude; natural → verde; premium → preto/dourado. Cores podem ser ajustadas depois.</p>
+  `},
+  s6:{badge:'Passo 4',title:'Solicitar a Loja',sub:'Sistema automatizado de criação',body:`
+    <h4>O que acontece por trás</h4>
+    <p>Ao clicar em "Solicitar minha loja", você aciona um sistema que cria a Shopify, aplica estrutura base, insere configurações e organiza o layout — tudo automaticamente.</p>
+    <div class="warn">⚠️ Use o MESMO e-mail e CPF da compra. Dados diferentes = sistema não reconhece = loja não liberada.</div>
+    <h4>Preenchendo os dados</h4>
+    <ul>
+      <li>Nome da loja: use o validado</li>
+      <li>Nicho: já vem pré-definido — confirme</li>
+      <li>Cores: já puxadas do guia — pode ajustar</li>
+      <li>Logo provisória: escolha uma das opções prontas (não é definitiva)</li>
+    </ul>
+    <div class="err">🚨 APÓS CLICAR EM CRIAR: não entre na Shopify, não tente acessar a loja, não interfira. O processo leva ~10 minutos. Quem acelera quebra tudo e precisa recomeçar.</div>
+    <h4>O que fazer enquanto espera</h4>
+    <ul><li>Comprar domínio na GoDaddy</li><li>Criar o Gmail da loja</li><li>Continuar a aula</li></ul>
+    <div class="ok">✔ Resultado: loja criada automaticamente, pronta para acesso, sem erro, sem retrabalho.</div>
+  `},
+  s7:{badge:'Passo 2',title:'Domínio e Gmail',sub:'GoDaddy + conta de e-mail da loja',body:`
+    <h4>Comprando o domínio</h4>
+    <p>Acesse godaddy.com, busque o nome. Preço: ~R$60/ano. Compre por 1 ano.</p>
+    <div class="warn">⚠️ Domínio ocupado com preço absurdo (R$30 mil+)? Ignore. Crie variações: loja+nome, nome+store, nome+shop.</div>
+    <h4>.com vs .com.br</h4>
+    <ul>
+      <li><strong>.com:</strong> padrão global, mais rápido, dados protegidos ✔</li>
+      <li><strong>.com.br:</strong> mais lento, dados públicos no Registro.br ✗</li>
+    </ul>
+    <div class="ok">💡 O cliente quase nunca digita o domínio — ele clica no link.</div>
+    <h4>Errei o domínio</h4>
+    <p>Você tem 7 dias para reembolso na GoDaddy. Só compre quando o nome estiver validado no Google e Instagram.</p>
+    <h4>Criando o Gmail da loja</h4>
+    <p>Use nome da loja: essenciaglowstore@gmail.com. Não misture com e-mail pessoal. Salve a senha imediatamente.</p>
+  `},
+  s9:{badge:'Passo 3',title:'Criação da Logo',sub:'IA + Prompts + Canva',body:`
+    <h4>Antes de abrir qualquer IA</h4>
+    <p>Defina o estilo: minimalista, premium, feminino, natural, tecnológico. Sem isso, a IA gera qualquer coisa.</p>
+    <h4>Prompt base</h4>
+    <div class="ok">"Crie uma logo para [NOME], no nicho de [NICHO]. Estilo: [minimalista/premium/feminino]. Cores: [cores]. Limpa, profissional, tipografia moderna. Sem elementos poluídos. Fundo branco, alta resolução."</div>
+    <h4>Prompt avançado</h4>
+    <div class="ok">"Logo profissional para [NOME], nicho [NICHO]. Estética de marca internacional. Estilo clean e moderno. Tipografia elegante sem serifa. Cores: principal [cor], secundária [cor]. Legível em tamanhos pequenos. Fundo branco. Não parecer genérica."</div>
+    <h4>Ferramentas</h4>
+    <ul>
+      <li><strong>Agente do Workshop:</strong> melhor para gerar o prompt ideal</li>
+      <li><strong>Gemini:</strong> gratuito, múltiplas versões</li>
+      <li><strong>Abacus:</strong> mais controle visual, US$ 10/mês</li>
+    </ul>
+    <h4>Processo correto</h4>
+    <ul><li>Gere 4+ versões</li><li>Refine: "mais minimalista", "menos poluída"</li><li>Canva: 500×500px PNG fundo transparente</li></ul>
+    <div class="err">❌ Erros: logo poluída, fonte ilegível, não usar cores da marca. Logo não precisa ser perfeita — precisa parecer confiável.</div>
+  `},
+  s10:{badge:'Passo 5',title:'Configuração da Shopify',sub:'Primeiro acesso e configurações essenciais',body:`
+    <h4>A lógica correta</h4>
+    <p>Entrar na Shopify é como pegar a chave da loja. Ela já existe — agora você ativa, confirma os dados e prepara o ambiente.</p>
+    <h4>Ordem obrigatória</h4>
+    <ul class="summary-list">
+      <li>Aguardar e-mail com login e senha</li>
+      <li>Acessar admin.shopify.com</li>
+      <li>Assinar plano mensal</li>
+      <li>Cadastrar endereço completo</li>
+      <li>Remover senha da loja</li>
+    </ul>
+    <div class="warn">⚠️ Remover senha: Loja Online → Preferências → desative proteção. Sem isso, nenhum visitante acessa o site.</div>
+    <div class="err">❌ Misturar acessos, pular a remoção da senha, avançar para integrações sem terminar o básico.</div>
+    <div class="ok">✔ Ao final: plano ativo, endereço cadastrado, senha removida, loja pronta para personalizar.</div>
+  `},
+  s11:{badge:'Passo 6',title:'Personalização da Loja',sub:'Visual, coleções e elementos essenciais',body:`
+    <h4>Regra principal</h4>
+    <p>Loja boa é loja clara. Menos elementos = mais conversão. Não tente deixar "perfeita" antes de vender.</p>
+    <h4>Cabeçalho</h4>
+    <ul><li>Suba a logo e verifique visibilidade</li><li>Aplique as cores do guia</li><li>Limpo — sem poluição no topo</li></ul>
+    <h4>Fontes</h4>
+    <p>1-2 fontes modernas e legíveis. Sem decorativas. Fonte ruim passa desconfiança.</p>
+    <h4>Coleções</h4>
+    <p>Nomes claros por categoria. O cliente precisa entender onde clicar de imediato.</p>
+    <h4>Popup & Contas de Clientes</h4>
+    <p>Remova o popup. Desative contas de clientes (Configurações → Checkout). Menos barreira = mais venda.</p>
+    <div class="ok">💡 Errou no editor? Botão Desfazer (ícone de seta) reverte quantas vezes precisar.</div>
+  `},
+  s12:{badge:'Passo 7',title:'Checkout Yampi',sub:'Integração, Mercado Pago e testes',body:`
+    <h4>Estrutura</h4>
+    <p><strong>Shopify = vitrine.</strong> Yampi = caixa onde o cliente paga. Precisam estar conectados.</p>
+    <h4>Criando conta na Yampi</h4>
+    <ul><li>Use e-mail da loja</li><li>CPF e dados bancários com calma — erro = problema no recebimento</li><li>Adicione cartão para assinatura</li></ul>
+    <h4>Conectando Mercado Pago</h4>
+    <p>MP processa cartão, pix e boleto e repassa para você. Sem ele, você não recebe.</p>
+    <div class="warn">⚠️ Se tiver mais de uma conta MP, confirme que vinculou a conta correta na Yampi.</div>
+    <h4>Integração e teste</h4>
+    <p>Siga o tutorial oficial passo a passo. Depois simule uma compra para testar o redirecionamento.</p>
+    <div class="err">❌ Erro na integração? Desconecte e reconecte. Guia de soluções: help.yampi.com.br/artigos/6067039</div>
+    <div class="ok">✔ Checkout funcionando vende. Design não vende sozinho.</div>
+  `},
+  s13:{badge:'Passo 8',title:'Personalização do Checkout',sub:'Visual consistente e conversão',body:`
+    <h4>Por que importa</h4>
+    <p>O cliente não analisa o checkout conscientemente — ele sente. Se estiver diferente da loja, ele sai.</p>
+    <h4>Regra de ouro</h4>
+    <p>Checkout precisa parecer continuação da loja. Mesmas cores, mesma logo, mesmo tom.</p>
+    <h4>O que configurar na Yampi</h4>
+    <ul>
+      <li><strong>Cores:</strong> mesmas da loja</li>
+      <li><strong>Logo:</strong> no topo</li>
+      <li><strong>Textos:</strong> simples e direto, tom da marca</li>
+      <li><strong>Rodapé:</strong> e-mail e/ou WhatsApp de contato</li>
+      <li><strong>Botões:</strong> oval, bom contraste</li>
+    </ul>
+    <div class="err">❌ Checkout diferente da loja = quebra confiança. Falta de logo = parece página genérica.</div>
+    <div class="ok">✔ A venda não termina no produto. Termina no checkout.</div>
+  `},
+  s14:{badge:'Passo 9',title:'E-mail Profissional (Zoho)',sub:'Criar e-mail com domínio próprio',body:`
+    <h4>Gmail vs Profissional</h4>
+    <p>essenciaglow@gmail.com → parece amador.<br>contato@essenciaglow.com → parece empresa.</p>
+    <div class="ok">✔ Um dos upgrades de percepção mais baratos.</div>
+    <h4>Passo a passo</h4>
+    <ul class="summary-list">
+      <li>zoho.com/mail → Criar conta com domínio</li>
+      <li>Informe seu domínio da GoDaddy</li>
+      <li>Crie: contato@, suporte@ ou atendimento@</li>
+      <li>Configure DNS no GoDaddy conforme instruções do Zoho</li>
+      <li>Aguarde e teste</li>
+    </ul>
+    <div class="warn">⚠️ DNS: copie os códigos exatamente como o Zoho mostrar. Erro aqui = e-mail não funciona.</div>
+    <p>Plano gratuito do Zoho atende bem para começar.</p>
+  `},
+};
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let state={checks:{},open:{},fields:{}};
+function loadState(){try{const s=localStorage.getItem('oficina_v5');if(s)state=JSON.parse(s);if(!state.fields)state.fields={}}catch(e){state={checks:{},open:{},fields:{}}}}
+function persistState(){
+  try{localStorage.setItem('oficina_v5',JSON.stringify(state))}catch(e){}
+  const t=document.getElementById('save-toast');t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800)
+}
+function saveData(){['dominio','shopify','email'].forEach(k=>{const el=document.getElementById('field-'+k);if(el)state.fields[k]=el.value});persistState()}
+function updateProgress(){
+  let total=0,done=0;CHECKLIST.forEach(s=>s.items.forEach(i=>{total++;if(state.checks[i.id])done++}));
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-pct').textContent=pct+'%'
+}
+function isSectionComplete(sec){return sec.items.every(i=>state.checks[i.id])}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function renderSections(){
+  const container=document.getElementById('sections-container');
+  container.innerHTML='';
+  CHECKLIST.forEach(sec=>{
+    const isOpen=state.open[sec.id]!==false;
+    const complete=isSectionComplete(sec);
+    const doneCount=sec.items.filter(i=>state.checks[i.id]).length;
+    const block=document.createElement('div');
+    block.className='section-block'+(complete?' completed':'')+(isOpen?' open':'');
+    block.id='sec-'+sec.id;
+    block.innerHTML=`
+      <div class="section-header" onclick="toggleSection('${sec.id}')">
+        <span class="section-emoji">${sec.emoji}</span>
+        <div class="section-info">
+          <div class="section-title"><span class="step-num">PASSO ${sec.step}</span>${sec.title}</div>
+          <div class="section-progress">${doneCount}/${sec.items.length} itens concluídos</div>
+        </div>
+        <div class="section-controls">
+          <span class="section-badge">✓ Concluído</span>
+          <span class="chevron">⌄</span>
+        </div>
+      </div>
+      <div class="section-body">
+        <button class="guide-btn" onclick="openGuide('${sec.guideKey}');event.stopPropagation()">📄 Guia completo deste passo</button>
+        <div class="checklist">
+          ${sec.items.map(item=>`
+            <div class="check-item${state.checks[item.id]?' done':''}" id="ci-${item.id}">
+              <div class="check-box${state.checks[item.id]?' checked':''}" onclick="toggleCheck('${sec.id}','${item.id}')"></div>
+              <span class="check-label">${item.label}</span>
+              <div class="check-actions">
+                ${item.link?`<a class="link-btn" href="${item.link.url}" target="_blank">🔗 ${item.link.text}</a>`:''}
+                ${item.tip?`<i class="tip-btn" onclick="openTip('${item.id}')">ⓘ</i>`:''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    container.appendChild(block);
+    if(sec.afterSection==='data'){
+      const d=document.createElement('div');d.className='data-section';
+      d.innerHTML=`<h3>🔗 Dados da Sua Loja</h3><div class="data-fields">
+        <div class="data-field"><label>Domínio</label><input type="text" id="field-dominio" placeholder="minhaloja.com.br" oninput="saveData()"></div>
+        <div class="data-field"><label>Domínio Raíz Shopify</label><input type="text" id="field-shopify" placeholder="minhaloja.myshopify.com" oninput="saveData()"></div>
+        <div class="data-field"><label>E-mail da Loja</label><input type="text" id="field-email" placeholder="contato@minhaloja.com.br" oninput="saveData()"></div>
+      </div>`;
+      container.appendChild(d);
+      ['dominio','shopify','email'].forEach(k=>{const el=document.getElementById('field-'+k);if(el&&state.fields[k])el.value=state.fields[k]});
+    }
+  });
+}
+function toggleSection(id){
+  const block=document.getElementById('sec-'+id);
+  state.open[id]=!block.classList.contains('open');
+  renderSections();persistState()
+}
+function openTip(itemId){
+  const item=CHECKLIST.flatMap(s=>s.items).find(i=>i.id===itemId);
+  if(!item||!item.tip)return;
+  openModal('Dica','',`<p>${item.tip}</p>`,'💡 '+item.label)
+}
+
+// ═══════════════════════════════════════════
+// TOGGLE CHECK
+// ═══════════════════════════════════════════
+let prevComplete={};
+function toggleCheck(secId,itemId){
+  state.checks[itemId]=!state.checks[itemId];
+  const sec=CHECKLIST.find(s=>s.id===secId);
+  const wasComplete=!!prevComplete[secId];
+  const isNowComplete=isSectionComplete(sec);
+  prevComplete[secId]=isNowComplete;
+  renderSections();updateProgress();persistState();
+  if(!wasComplete&&isNowComplete)setTimeout(()=>showCelebration(sec.celebration),80)
+}
+
+// ═══════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════
+function openModal(title,sub,body,badge){
+  document.getElementById('modal-badge').textContent=badge||'Guia';
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-sub').textContent=sub||'';
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal-overlay').classList.add('show')
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('show')}
+document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)closeModal()});
+function openGuide(key){
+  const g=GUIDES[key];if(!g)return;
+  openModal(g.title,g.sub,g.body,g.badge)
+}
+
+// ═══════════════════════════════════════════
+// TRAVOU
+// ═══════════════════════════════════════════
+const QUICK_TAGS=['domínio','yampi','logo','senha','mercado pago','cores','shopify','gmail','checkout','nicho','dns','integração'];
+function buildTags(){
+  const wrap=document.getElementById('travou-tags');
+  QUICK_TAGS.forEach(t=>{
+    const el=document.createElement('span');el.className='travou-tag';el.textContent=t;
+    el.onclick=()=>{document.getElementById('travou-input').value=t;doSearch()};
+    wrap.appendChild(el)
+  })
+}
+function toggleTravou(){document.getElementById('travou-panel').classList.toggle('open')}
+function closeTravou(){document.getElementById('travou-panel').classList.remove('open')}
+function doSearch(){
+  const query=document.getElementById('travou-input').value.trim().toLowerCase();
+  const resultsEl=document.getElementById('travou-results');
+  if(!query){resultsEl.innerHTML='<div class="travou-hint">Digite uma dúvida acima.</div>';return}
+  const words=query.split(/\s+/);
+  const scored=[];
+  KB.forEach(section=>{
+    section.qa.forEach(qa=>{
+      const text=(qa.q+' '+qa.a+' '+section.tags.join(' ')).toLowerCase();
+      const score=words.reduce((acc,w)=>acc+(text.includes(w)?1:0),0);
+      if(score>0)scored.push({score,step:section.step,q:qa.q,a:qa.a})
+    })
+  });
+  scored.sort((a,b)=>b.score-a.score);
+  const top=scored.slice(0,4);
+  if(!top.length){resultsEl.innerHTML='<div class="travou-no-results">Nenhum resultado.<br>Tente: domínio, yampi, logo, senha, checkout.</div>';return}
+  resultsEl.innerHTML=top.map(r=>`
+    <div class="travou-result-card">
+      <div class="travou-result-step">${r.step}</div>
+      <div class="travou-result-text"><strong>${r.q.charAt(0).toUpperCase()+r.q.slice(1)}</strong><br>${r.a}</div>
+    </div>
+  `).join('')
+}
+
+// ═══════════════════════════════════════════
+// CELEBRATION
+// ═══════════════════════════════════════════
+function showCelebration(cel){
+  document.getElementById('cel-emoji').textContent=cel.emoji;
+  document.getElementById('cel-title').textContent=cel.title;
+  document.getElementById('cel-sub').textContent=cel.sub;
+  document.getElementById('cel-overlay').classList.add('show');startConfetti()
+}
+function closeCelebration(){document.getElementById('cel-overlay').classList.remove('show');stopConfetti()}
+
+// ═══════════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════════
+const cnv=document.getElementById('confetti-canvas');
+const cx=cnv.getContext('2d');
+let parts=[],raf;
+const COLS=['#00d4a0','#00b88a','#f0b429','#3b82f6','#f43f5e','#a78bfa','#fff','#34d399'];
+function resizeCnv(){cnv.width=window.innerWidth;cnv.height=window.innerHeight}
+window.addEventListener('resize',resizeCnv);resizeCnv();
+function startConfetti(){
+  parts=Array.from({length:160},()=>({x:Math.random()*cnv.width,y:-20-Math.random()*120,w:6+Math.random()*9,h:3+Math.random()*5,color:COLS[Math.floor(Math.random()*COLS.length)],rot:Math.random()*360,rs:(Math.random()-.5)*7,vx:(Math.random()-.5)*3.5,vy:2.5+Math.random()*4,op:1}));
+  cancelAnimationFrame(raf);tick()
+}
+function tick(){
+  cx.clearRect(0,0,cnv.width,cnv.height);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.rs;if(p.y>cnv.height*.65)p.op-=.018;cx.save();cx.globalAlpha=Math.max(0,p.op);cx.translate(p.x,p.y);cx.rotate(p.rot*Math.PI/180);cx.fillStyle=p.color;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});
+  parts=parts.filter(p=>p.op>0);
+  if(parts.length>0){raf=requestAnimationFrame(tick)}else{cx.clearRect(0,0,cnv.width,cnv.height)}
+}
+function stopConfetti(){cancelAnimationFrame(raf);parts=[];cx.clearRect(0,0,cnv.width,cnv.height)}
+
+// ═══════════════════════════════════════════
+// RESET
+// ═══════════════════════════════════════════
+function confirmReset(){
+  if(confirm('Tem certeza que quer resetar todo o progresso?')){
+    try{localStorage.removeItem('oficina_v5')}catch(e){}
+    state={checks:{},open:{},fields:{}};prevComplete={};renderSections();updateProgress()
+  }
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+loadState();
+CHECKLIST.forEach(s=>{prevComplete[s.id]=isSectionComplete(s)});
+renderSections();updateProgress();buildTags();
+</script>
+</body>
+</html>
